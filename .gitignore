@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+server/.env
+server/.venv/
+server/uploads/
+src-tauri/target/
+android/
+*.apk
+*.aab
+*.exe
