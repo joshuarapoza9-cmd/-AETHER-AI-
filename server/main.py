@@ -29,29 +29,30 @@ def health():
 
 @app.post("/chat")
 def chat(request: ChatRequest):
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key:
         raise HTTPException(
             status_code=503,
-            detail="AI service is not configured yet."
+            detail="Groq API key is not configured."
         )
 
     try:
-        client = OpenAI(api_key=api_key)
+        client = OpenAI(
+            api_key=api_key,
+            base_url="https://api.groq.com/openai/v1"
+        )
 
-        messages = [
-            {
-                "role": "system",
-                "content": (
-                    "You are AETHER AI, an intelligent and helpful AI "
-                    "assistant. Help users plan, create, research, and "
-                    "solve problems. Never claim to have performed an "
-                    "action unless it was actually completed. Ask for "
-                    "user approval before consequential actions."
-                )
-            }
-        ]
+        messages = [{
+            "role": "system",
+            "content": (
+                "You are AETHER AI, an intelligent and helpful AI "
+                "assistant. Help users plan, create, research, and "
+                "solve problems. Never claim an action was completed "
+                "unless it actually was. Ask for approval before "
+                "consequential actions."
+            )
+        }]
 
         messages.extend(request.history[-20:])
         messages.append({
@@ -60,13 +61,11 @@ def chat(request: ChatRequest):
         })
 
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="openai/gpt-oss-120b",
             messages=messages
         )
 
-        return {
-            "reply": response.choices[0].message.content
-        }
+        return {"reply": response.choices[0].message.content}
 
     except Exception as error:
         raise HTTPException(
