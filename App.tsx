@@ -1,13 +1,13 @@
 import {useState} from 'react';
 import {Activity, Bot, Boxes, Braces, ChevronDown, CircleHelp, CloudUpload, Code2, FileText, FolderKanban, Globe2, Menu, Plus, Send, Settings, ShieldCheck, Sparkles, Terminal, Wrench} from 'lucide-react';
-const API = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+const API = import.meta.env.VITE_API_BASE_URL || 'https://aether-ai-qosw.onrender.com';
 type Message={role:'user'|'assistant',content:string};
 export default function App(){
  const [tab,setTab]=useState('Chat'); const [prompt,setPrompt]=useState(''); const [busy,setBusy]=useState(false);
  const [messages,setMessages]=useState<Message[]>([{role:'assistant',content:'Hello. I’m AETHER AI. Describe what you want to build or research. I’ll plan the work and ask before taking any consequential action.'}]);
  const [files,setFiles]=useState<string[]>([]); const [notice,setNotice]=useState('Manual mode is on. Nothing runs or changes without your approval.');
  async function send(){const q=prompt.trim();if(!q||busy)return;setMessages(m=>[...m,{role:'user',content:q}]);setPrompt('');setBusy(true);
-  try{const r=await fetch(`${API}/api/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:messages})});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Request failed');setMessages(m=>[...m,{role:'assistant',content:d.reply}]);}
+  try{const r=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:messages})});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Request failed');setMessages(m=>[...m,{role:'assistant',content:d.reply}]);}
   catch(e){setMessages(m=>[...m,{role:'assistant',content:`I couldn’t reach the AI backend: ${e instanceof Error?e.message:'Unknown error'}. Start the server and configure its API key.`}]);}
   finally{setBusy(false);}
  }
